@@ -1,0 +1,8 @@
+{
+  "dataset": "cardiovascular",
+  "metrics_file": "D:\\Project\\AI_dacn\\data\\models\\cardiovascular_metrics.json",
+  "savedmodel": "D:\\Project\\AI_dacn\\data\\export\\cardiovascular_savedmodel",
+  "onnx": "D:\\Project\\AI_dacn\\data\\export\\cardiovascular.onnx",
+  "pipeline": "D:\\Project\\AI_dacn\\data\\export\\cardiovascular_pipeline.pkl",
+  "label_encoder": "D:\\Project\\AI_dacn\\data\\export\\cardiovascular_label_encoder.pkl"
+}

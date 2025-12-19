@@ -1,0 +1,8 @@
+{
+  "dataset": "stroke",
+  "metrics_file": "D:\\Project\\AI_dacn\\data\\models\\stroke_metrics.json",
+  "savedmodel": "D:\\Project\\AI_dacn\\data\\export\\stroke_savedmodel",
+  "onnx": "D:\\Project\\AI_dacn\\data\\export\\stroke.onnx",
+  "pipeline": "D:\\Project\\AI_dacn\\data\\export\\stroke_pipeline.pkl",
+  "label_encoder": "D:\\Project\\AI_dacn\\data\\export\\stroke_label_encoder.pkl"
+}

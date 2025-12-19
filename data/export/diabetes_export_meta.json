@@ -1,0 +1,8 @@
+{
+  "dataset": "diabetes",
+  "metrics_file": "D:\\Project\\AI_dacn\\data\\models\\diabetes_metrics.json",
+  "savedmodel": "D:\\Project\\AI_dacn\\data\\export\\diabetes_savedmodel",
+  "onnx": "D:\\Project\\AI_dacn\\data\\export\\diabetes.onnx",
+  "pipeline": "D:\\Project\\AI_dacn\\data\\export\\diabetes_pipeline.pkl",
+  "label_encoder": "D:\\Project\\AI_dacn\\data\\export\\diabetes_label_encoder.pkl"
+}

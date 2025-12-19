@@ -1,0 +1,12 @@
+{
+    "patient_id": "PT-2024-001",
+    "age": 45,
+    "gender": "Female",
+    "pregnancies": 2,
+    "glucose": 145,
+    "blood_pressure": 78,
+    "skin_thickness": 32,
+    "insulin": 150,
+    "bmi": 32.5,
+    "diabetes_pedigree_function": 0.65
+}
