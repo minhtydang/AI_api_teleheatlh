@@ -1,24 +1,18 @@
 import time
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any, Dict
 import joblib
 import numpy as np
 import pandas as pd
-import tensorflow as tf
 from loguru import logger
-import tf2onnx
 import onnxruntime as ort
 from pydantic import BaseModel
 
-from api.schemas import (
-    DiabetesInput,
-    CardiovascularInput,
-    StrokeInput,
-    PredictionResponse,
-)
+from api.schemas import PredictionResponse
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 EXPORT_DIR = PROJECT_ROOT / "data" / "export"
+
 
 class ModelService:
     def __init__(self):
@@ -34,11 +28,11 @@ class ModelService:
                 # Prefer ONNX for inference speed, fallback to SavedModel or Keras if needed
                 # For this implementation, let's load the Keras/SavedModel for simplicity with preprocessors
                 # In production, ONNX Runtime is preferred.
-                
+
                 # Check for exported pipeline and encoder
                 pipeline_path = EXPORT_DIR / f"{ds}_pipeline.pkl"
                 encoder_path = EXPORT_DIR / f"{ds}_label_encoder.pkl"
-                
+
                 if not pipeline_path.exists() or not encoder_path.exists():
                     logger.warning(f"Artifacts for {ds} not found. Skipping.")
                     continue
@@ -70,7 +64,7 @@ class ModelService:
                 factors.append("Obesity")
             if input_data.get("age", 0) > 45:
                 factors.append("Age risk")
-            
+
             if probability > 0.7:
                 risk_level = "High"
                 recommendations.append("Cosult endocrinologist immediately")
@@ -112,18 +106,18 @@ class ModelService:
 
     def predict(self, dataset: str, input_data: BaseModel) -> PredictionResponse:
         start_time = time.time()
-        
+
         if dataset not in self.models:
             raise ValueError(f"Model {dataset} not loaded or unavailable")
 
         # Convert Pydantic model to dict, then DataFrame
-        data_dict = input_data.dict()
-        
+        data_dict = input_data.model_dump()
+
         # Mapping specifics for preprocessing if needed (e.g. key renaming)
         # The pipeline expects specific columns. The input schema MUST match what the pipeline expects.
         # However, our schema uses snake_case, but some training data might have capitalized keys.
         # We need to map them back to the training data feature names.
-        
+
         # See preprocess_data.py for numerical/categorical lists
         # Diabetes: Pregnancies, Glucose... (Capitalized)
         # Cardio: age, gender... (LowerCase)
@@ -144,32 +138,25 @@ class ModelService:
                 "age": "Age"
             }
             df_input = df_input.rename(columns=rename_map)
-        
-        elif dataset == "stroke":
-             # "residence_type" -> "Residence_type"
-             df_input = df_input.rename(columns={"residence_type": "Residence_type"})
 
-        # Preprocess
+        elif dataset == "stroke":
+            # "residence_type" -> "Residence_type"
+            df_input = df_input.rename(columns={"residence_type": "Residence_type"})
+
         pipeline = self.pipelines[dataset]
-        try:
-            X_processed = pipeline.transform(df_input)
-            X_processed = X_processed.astype(np.float32) # ONNX requires float32
-        except Exception as e:
-            # Fallback: maybe columns key error
-            logger.error(f"Preprocessing error: {e}")
-            raise e
+        X_processed = pipeline.transform(df_input).astype(np.float32)
 
         # Inference with ONNX
         session = self.models[dataset]
         input_name = session.get_inputs()[0].name
-        
+
         # Run inference
         prob = float(session.run(None, {input_name: X_processed})[0][0][0])
         pred_label = "Positive" if prob > 0.5 else "Negative"
 
         # Risk Analysis
         risk_info = self._analyze_risk(dataset, data_dict, prob)
-        
+
         process_time = (time.time() - start_time) * 1000
 
         return PredictionResponse(

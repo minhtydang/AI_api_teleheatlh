@@ -1,11 +1,13 @@
-from typing import List, Optional
-from pydantic import BaseModel, Field, validator
+from typing import List
+from pydantic import BaseModel, Field
 from datetime import datetime
+
 
 class PatientBase(BaseModel):
     patient_id: str = Field(..., description="Unique patient identifier")
     age: float = Field(..., gt=0, lt=150, description="Patient age")
     gender: str = Field(..., description="Gender (Male/Female/Other)")
+
 
 class DiabetesInput(PatientBase):
     pregnancies: int = Field(0, ge=0)
@@ -15,6 +17,7 @@ class DiabetesInput(PatientBase):
     insulin: float = Field(..., ge=0)
     bmi: float = Field(..., gt=0)
     diabetes_pedigree_function: float = Field(..., gt=0)
+
 
 class CardiovascularInput(PatientBase):
     height: float = Field(..., gt=50, description="Height in cm")
@@ -27,6 +30,7 @@ class CardiovascularInput(PatientBase):
     alco: int = Field(..., ge=0, le=1)
     active: int = Field(..., ge=0, le=1)
 
+
 class StrokeInput(PatientBase):
     hypertension: int = Field(..., ge=0, le=1)
     heart_disease: int = Field(..., ge=0, le=1)
@@ -36,6 +40,7 @@ class StrokeInput(PatientBase):
     avg_glucose_level: float = Field(..., gt=0)
     bmi: float = Field(..., gt=0)
     smoking_status: str = Field(...)
+
 
 class PredictionResponse(BaseModel):
     patient_id: str
@@ -47,6 +52,7 @@ class PredictionResponse(BaseModel):
     recommendations: List[str]
     timestamp: datetime
     processing_time_ms: float
+
 
 class HealthResponse(BaseModel):
     status: str
